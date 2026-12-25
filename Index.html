@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log Duty &amp; Keuangan Staff</title>
+
+  <!-- Font (opsional; bila gagal dimuat, sistem memakai font fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Library export PNG -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --ink-3: #94a3b8;
+      --line: #e2e8f0;
+      --brand: #0f766e;
+      --brand-2: #14b8a6;
+      --brand-soft: #ecfdf5;
+      --accent: #4f46e5;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, .22), 0 2px 6px -2px rgba(15, 23, 42, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1100px 480px at 100% -10%, #ccfbf1 0%, rgba(204, 251, 241, 0) 60%),
+        radial-gradient(900px 420px at -10% 0%, #e0e7ff 0%, rgba(224, 231, 255, 0) 55%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 18px 48px;
+    }
+
+    /* ---------------- HERO ---------------- */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .hero__brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+
+    .hero__logo {
+      width: 46px; height: 46px;
+      flex: 0 0 46px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      background: linear-gradient(140deg, var(--brand), var(--brand-2));
+      color: #fff; font-weight: 700; font-size: 17px; letter-spacing: .5px;
+      box-shadow: 0 8px 18px -8px rgba(15, 118, 110, .9);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.4vw, 23px);
+      font-weight: 700;
+      letter-spacing: -.2px;
+    }
+
+    .hero__sub { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+
+    .hero__meta { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      background: #ffffffcc;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 12px; font-weight: 600; color: var(--ink-2);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+
+    .pill::before {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--brand-2);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, .18);
+    }
+
+    /* ---------------- LAYOUT ---------------- */
+    .grid {
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card__head {
+      padding: 18px 20px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card__head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -.1px;
+    }
+
+    .muted { margin: 3px 0 0; color: var(--ink-2); font-size: 13px; }
+
+    /* ---------------- FORM ---------------- */
+    .form-card { position: sticky; top: 18px; }
+
+    @media (max-width: 980px) { .form-card { position: static; } }
+
+    .form { padding: 18px 20px 20px; display: grid; gap: 14px; }
+
+    .field { display: grid; gap: 6px; }
+
+    .field > span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      letter-spacing: .1px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="month"],
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+      min-height: 44px;
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+      padding-right: 36px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--brand-2);
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, .16);
+    }
+
+    input:disabled, select:disabled {
+      background: #f8fafc; color: var(--ink-3); cursor: not-allowed;
+    }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .hint { font-size: 11.5px; color: var(--ink-3); }
+
+    .preview {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      border: 1px dashed #99f6e4;
+      font-size: 13px;
+      color: #0f766e;
+      font-weight: 600;
+    }
+
+    .preview strong { font-size: 15px; font-weight: 700; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 16px;
+      font: inherit; font-size: 14px; font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform .08s, box-shadow .15s, background .15s, opacity .15s;
+      white-space: nowrap;
+      min-height: 44px;
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+
+    .btn:disabled { opacity: .62; cursor: not-allowed; box-shadow: none; }
+
+    .btn--primary {
+      background: linear-gradient(140deg, var(--brand), #0d9488);
+      color: #fff;
+      box-shadow: 0 12px 22px -12px rgba(15, 118, 110, .95);
+      width: 100%;
+      padding: 13px 16px;
+    }
+
+    .btn--primary:hover:not(:disabled) { box-shadow: 0 16px 26px -12px rgba(15, 118, 110, 1); }
+
+    .btn--export {
+      background: linear-gradient(140deg, #4338ca, var(--accent));
+      color: #fff;
+      box-shadow: 0 12px 22px -12px rgba(79, 70, 229, .95);
+    }
+
+    .btn--ghost {
+      background: #fff;
+      color: var(--ink-2);
+      border-color: #cbd5e1;
+    }
+
+    .btn--ghost:hover:not(:disabled) { background: #f8fafc; color: var(--ink); }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, .45);
+      border-top-color: #fff;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+
+    .is-loading .spinner { display: inline-block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------------- TOOLBAR ---------------- */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+
+    .field--inline { min-width: 150px; }
+    .field--inline > span { font-size: 11.5px; }
+
+    @media (max-width: 620px) {
+      .toolbar { width: 100%; justify-content: stretch; }
+      .toolbar .field--inline { flex: 1 1 140px; }
+      .toolbar .btn { flex: 1 1 150px; }
+    }
+
+    /* ---------------- REPORT / TABLE ---------------- */
+    .report-scroll {
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow-x: auto;
+    }
+
+    #reportArea {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px;
+      min-width: 660px; /* menjaga tabel tetap terbaca saat di-export */
+    }
+
+    #reportArea.capturing { overflow: visible; }
+
+    /* Saat capture: buka pembatas scroll agar seluruh kolom tabel ikut ter-render */
+    body.is-capturing .report-scroll { overflow: visible; }
+    body.is-capturing #reportArea { min-width: 0; }
+
+    .report__head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 3px solid var(--brand);
+      margin-bottom: 16px;
+    }
+
+    .report__title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.2px;
+      color: #0b3b38;
+    }
+
+    .report__sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+    .report__sub strong { color: #0f766e; }
+
+    .report__meta {
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+
+    .report__meta strong { color: var(--ink); font-weight: 600; }
+
+    table.log {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.log thead th {
+      background: linear-gradient(180deg, #0f766e, #0d9488);
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+      padding: 11px 12px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.log thead th:first-child { border-radius: 10px 0 0 0; }
+    table.log thead th:last-child { border-radius: 0 10px 0 0; }
+
+    table.log tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+
+    table.log tbody tr:nth-child(even) { background: #f8fafc; }
+    table.log tbody tr:hover { background: #ecfdf5; }
+
+    table.log .num { text-align: right; white-space: nowrap; }
+    table.log .center { text-align: center; white-space: nowrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge--trainee { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+    .badge--anggota { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .badge--senior { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+    .badge--pimpinan { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+    table.log tfoot td {
+      padding: 12px;
+      background: #ecfdf5;
+      border-top: 2px solid var(--brand);
+      font-weight: 700;
+      color: #0b3b38;
+      font-size: 13.5px;
+    }
+
+    .empty {
+      padding: 34px 16px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13.5px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      background: #fcfdfe;
+    }
+
+    .report__foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* ---------------- TOAST ---------------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translate(-50%, 130%);
+      max-width: min(92vw, 460px);
+      padding: 13px 18px;
+      border-radius: 13px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, .7);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .28s;
+      z-index: 999;
+      text-align: center;
+    }
+
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .toast.ok { background: #0f766e; }
+    .toast.err { background: #b91c1c; }
+
+    /* ---------------- FOOTER ---------------- */
+    .footer-note {
+      margin: 20px 2px 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ======================= HERO ======================= -->
+    <header class="hero">
+      <div class="hero__brand">
+        <div class="hero__logo">LD</div>
+        <div>
+          <h1>Log Duty &amp; Keuangan Staff</h1>
+          <p class="hero__sub">Pencatatan duty mingguan &amp; rekap gaji otomatis</p>
+        </div>
+      </div>
+      <div class="hero__meta">
+        <span class="pill" id="pillTz">Asia/Jakarta</span>
+        <span class="pill" id="pillClock">memuat…</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- ======================= FORM INPUT ======================= -->
+      <section class="card form-card">
+        <div class="card__head">
+          <div>
+            <h2>Input Data Duty</h2>
+            <p class="muted">Gaji dihitung otomatis dari rank &amp; total duty.</p>
+          </div>
+        </div>
+
+        <form class="form" id="dutyForm" autocomplete="off" novalidate>
+          <label class="field">
+            <span>Bulan</span>
+            <input type="month" id="inputMonth" required>
+          </label>
+
+          <label class="field">
+            <span>Minggu</span>
+            <select id="inputMinggu" required>
+              <option value="Minggu 1">Minggu 1</option>
+              <option value="Minggu 2">Minggu 2</option>
+              <option value="Minggu 3">Minggu 3</option>
+              <option value="Minggu 4">Minggu 4</option>
+              <option value="Minggu 5">Minggu 5</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Nama Staff</span>
+            <select id="inputNama" required></select>
+            <span class="hint">Nama akan tersimpan di sheet <em>LogDuty</em>.</span>
+          </label>
+
+          <label class="field">
+            <span>Rank</span>
+            <select id="inputRank" required></select>
+          </label>
+
+          <label class="field">
+            <span>Total Duty (jumlah hari, 1–7)</span>
+            <input type="number" id="inputDuty" value="7" placeholder="7" step="1" min="1" max="7" inputmode="numeric" required>
+            <span class="hint">1 minggu penuh = 7 hari. Kurang dari 7 hari → gaji berkurang proporsional.</span>
+          </label>
+
+          <div class="preview" id="previewBox">
+            <span>Estimasi Total Gaji <small id="previewFormula" style="font-weight:500;opacity:.75"></small></span>
+            <strong id="previewGaji">Rp 0</strong>
+          </div>
+
+          <button type="submit" class="btn btn--primary" id="btnSave">
+            <span class="spinner" id="saveSpinner"></span>
+            <span id="saveLabel">Simpan Data</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- ======================= LAPORAN ======================= -->
+      <section class="card">
+        <div class="card__head">
+          <div>
+            <h2>Log Bulanan</h2>
+            <p class="muted">Periode: <strong id="periodLabel">—</strong></p>
+          </div>
+
+          <div class="toolbar">
+            <label class="field field--inline">
+              <span>Filter Bulan</span>
+              <input type="month" id="filterMonth">
+            </label>
+            <button type="button" class="btn btn--ghost" id="btnReload">
+              <span class="spinner" id="reloadSpinner"></span>
+              <span id="reloadLabel">Muat Ulang</span>
+            </button>
+            <button type="button" class="btn btn--export" id="btnExport">
+              <span class="spinner" id="exportSpinner"></span>
+              <span id="exportLabel">Export Log Bulan Ini (PNG)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="report-scroll" id="reportScroll">
+          <!-- ===== AREA YANG DIUBAH MENJADI GAMBAR PNG ===== -->
+          <div id="reportArea">
+            <div class="report__head">
+              <div>
+                <h3 class="report__title">Laporan Log Duty &amp; Keuangan Staff</h3>
+                <p class="report__sub">Periode: <strong id="reportPeriod">—</strong></p>
+              </div>
+              <div class="report__meta">
+                <div>Tanggal Cetak: <strong id="reportPrintedAt">—</strong></div>
+                <div>Jumlah Baris: <strong id="reportRowCount">0</strong></div>
+              </div>
+            </div>
+
+            <div id="reportTableWrap">
+              <div class="empty">Memuat data…</div>
+            </div>
+
+            <div class="report__foot">
+              <span>Sumber data: Google Sheets — sheet "LogDuty"</span>
+              <span id="reportFooterNote">Tarif per minggu penuh (7 hari): Trainee &amp; Anggota Rp 800 · Senior Rp 1.200 · Pimpinan Rp 1.500</span>
+            </div>
+          </div>
+          <!-- ===== /AREA EXPORT ===== -->
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">Aplikasi Web App Google Apps Script · Data tersimpan otomatis di Google Sheets</p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================================================================== */
+      /*                              STATE & KONSTAN                         */
+      /* ==================================================================== */
+      var state = {
+        month: '',
+        todayMonth: '',
+        data: null,
+        ranks: [],
+        staffNames: [],
+        busy: false,
+        exporting: false
+      };
+
+      // Tarif = gaji untuk 1 MINGGU PENUH (7 hari duty).
+      var RANK_FALLBACK = [
+        { name: 'Trainee', tarif: 800 },
+        { name: 'Anggota', tarif: 800 },
+        { name: 'Senior', tarif: 1200 },
+        { name: 'Pimpinan', tarif: 1500 }
+      ];
+
+      // 1 minggu penuh = 7 hari duty. Kurang dari 7 hari -> gaji proporsional.
+      var HARI_PER_MINGGU = 7;
+
+      // Daftar nama staff (fallback; daftar resmi diambil dari STAFF_LIST di Code.gs).
+      var STAFF_FALLBACK = [
+        'Jono Catalunya',
+        'Raees Houston',
+        'Vaani Batra',
+        'Davies Wedhnyx',
+        'Oscar Gallagher',
+        'Jerry Lumine',
+        'Elena Chain'
+      ];
+
+      var BULAN_ID = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+
+      var nfDecimal = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      var nfInt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+
+      /* ==================================================================== */
+      /*                              DOM SHORTCUTS                           */
+      /* ==================================================================== */
+      function $(id) { return document.getElementById(id); }
+
+      var el = {
+        form: $('dutyForm'),
+        inputMonth: $('inputMonth'),
+        inputMinggu: $('inputMinggu'),
+        inputNama: $('inputNama'),
+        inputRank: $('inputRank'),
+        inputDuty: $('inputDuty'),
+        previewGaji: $('previewGaji'),
+        previewFormula: $('previewFormula'),
+        btnSave: $('btnSave'),
+        saveLabel: $('saveLabel'),
+        saveSpinner: $('saveSpinner'),
+
+        filterMonth: $('filterMonth'),
+        btnReload: $('btnReload'),
+        reloadLabel: $('reloadLabel'),
+        reloadSpinner: $('reloadSpinner'),
+        btnExport: $('btnExport'),
+        exportLabel: $('exportLabel'),
+        exportSpinner: $('exportSpinner'),
+
+        periodLabel: $('periodLabel'),
+        reportArea: $('reportArea'),
+        reportPeriod: $('reportPeriod'),
+        reportPrintedAt: $('reportPrintedAt'),
+        reportRowCount: $('reportRowCount'),
+        reportTableWrap: $('reportTableWrap'),
+        reportFooterNote: $('reportFooterNote'),
+
+        pillTz: $('pillTz'),
+        pillClock: $('pillClock'),
+        toast: $('toast')
+      };
+
+      /* ==================================================================== */
+      /*                                UTILITIES                             */
+      /* ==================================================================== */
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+      function todayMonthLocal() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+      }
+
+      function monthLabel(ym) {
+        var m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+        if (!m) return '—';
+        var idx = Number(m[2]) - 1;
+        if (idx < 0 || idx > 11) return '—';
+        return BULAN_ID[idx] + ' ' + m[1];
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtNum(n) {
+        var v = Number(n);
+        if (!isFinite(v)) v = 0;
+        return nfDecimal.format(v);
+      }
+
+      function fmtRp(n) {
+        var v = Number(n);
+        if (!isFinite(v)) v = 0;
+        return 'Rp ' + nfInt.format(Math.round(v));
+      }
+
+      function fmtDate(d) {
+        return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() +
+          ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function badgeClass(rank) {
+        var key = String(rank || '').toLowerCase();
+        if (key === 'trainee') return 'badge badge--trainee';
+        if (key === 'anggota') return 'badge badge--anggota';
+        if (key === 'senior') return 'badge badge--senior';
+        if (key === 'pimpinan') return 'badge badge--pimpinan';
+        return 'badge badge--trainee';
+      }
+
+      function tarifOf(rank) {
+        var list = state.ranks && state.ranks.length ? state.ranks : RANK_FALLBACK;
+        for (var i = 0; i < list.length; i++) {
+          if (String(list[i].name).toLowerCase() === String(rank).toLowerCase()) return Number(list[i].tarif) || 0;
+        }
+        return 0;
+      }
+
+      var toastTimer = null;
+      function toast(message, type) {
+        el.toast.textContent = message;
+        el.toast.className = 'toast show' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toast.className = 'toast';
+        }, 4200);
+      }
+
+      /* ==================================================================== */
+      /*                             LOADING STATES                           */
+      /* ==================================================================== */
+      function setSaveLoading(on) {
+        state.busy = !!on;
+        el.btnSave.disabled = !!on;
+        el.btnSave.classList.toggle('is-loading', !!on);
+        el.saveLabel.textContent = on ? 'Menyimpan…' : 'Simpan Data';
+        [el.inputMonth, el.inputMinggu, el.inputNama, el.inputRank, el.inputDuty].forEach(function (node) {
+          node.disabled = !!on;
+        });
+      }
+
+      function setReloadLoading(on) {
+        el.btnReload.disabled = !!on;
+        el.btnReload.classList.toggle('is-loading', !!on);
+        el.reloadLabel.textContent = on ? 'Memuat…' : 'Muat Ulang';
+      }
+
+      function setExportLoading(on) {
+        state.exporting = !!on;
+        el.btnExport.disabled = !!on;
+        el.btnExport.classList.toggle('is-loading', !!on);
+        el.exportLabel.textContent = on ? 'Menyiapkan Gambar…' : 'Export Log Bulan Ini (PNG)';
+      }
+
+      /* ==================================================================== */
+      /*                             RENDER: DROPDOWN                         */
+      /* ==================================================================== */
+      function renderRankOptions(ranks) {
+        var list = (ranks && ranks.length ? ranks : RANK_FALLBACK);
+        state.ranks = list;
+
+        var current = el.inputRank.value;
+        el.inputRank.innerHTML = list.map(function (r) {
+          return '<option value="' + escapeHtml(r.name) + '">' +
+            escapeHtml(r.name) + ' — ' + fmtRp(r.tarif) + ' / minggu (7 hari)</option>';
+        }).join('');
+
+        if (current && list.some(function (r) { return r.name === current; })) {
+          el.inputRank.value = current;
+        }
+        updatePreview();
+      }
+
+      function renderStaffOptions(names) {
+        var list = (names && names.length ? names : STAFF_FALLBACK);
+        state.staffNames = list;
+
+        var current = el.inputNama.value;
+        el.inputNama.innerHTML = list.map(function (n) {
+          return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+        }).join('');
+
+        if (current && list.indexOf(current) !== -1) {
+          el.inputNama.value = current;
+        }
+      }
+
+      // Total Gaji = (Total Duty / 7) x Tarif per minggu penuh  (dibulatkan ke rupiah)
+      function hitungGaji(dutyHari, tarif) {
+        if (!isFinite(dutyHari) || dutyHari <= 0 || !isFinite(tarif) || tarif <= 0) return 0;
+        return Math.round((dutyHari / HARI_PER_MINGGU) * tarif);
+      }
+
+      function updatePreview() {
+        var duty = Number(el.inputDuty.value);
+        var tarif = tarifOf(el.inputRank.value);
+        var gaji = hitungGaji(duty, tarif);
+
+        el.previewGaji.textContent = fmtRp(gaji);
+        if (isFinite(duty) && duty > 0 && tarif > 0) {
+          el.previewFormula.textContent = '(' + fmtNum(duty) + '/' + HARI_PER_MINGGU + ') × ' + fmtRp(tarif);
+        } else {
+          el.previewFormula.textContent = '';
+        }
+      }
+
+      /* ==================================================================== */
+      /*                             RENDER: LAPORAN                          */
+      /* ==================================================================== */
+      function renderReport(data) {
+        state.data = data;
+
+        var rows = data.rows || [];
+        var totals = data.totals || { duty: 0, gaji: 0, count: rows.length };
+
+        el.periodLabel.textContent = data.monthLabel || monthLabel(data.month);
+        el.reportPeriod.textContent = data.monthLabel || monthLabel(data.month);
+        el.reportPrintedAt.textContent = fmtDate(new Date());
+        el.reportRowCount.textContent = String(rows.length);
+        el.pillTz.textContent = data.timezone || 'Asia/Jakarta';
+
+        if (data.ranks && data.ranks.length) {
+          state.ranks = data.ranks;
+          el.reportFooterNote.textContent = 'Tarif per minggu penuh (7 hari): ' + data.ranks.map(function (r) {
+            return r.name + ' ' + fmtRp(r.tarif);
+          }).join(' · ');
+        }
+
+        if (!rows.length) {
+          el.reportTableWrap.innerHTML =
+            '<div class="empty">Belum ada data duty untuk periode <strong>' +
+            escapeHtml(data.monthLabel || monthLabel(data.month)) + '</strong>.<br>' +
+            'Silakan tambahkan data melalui form di samping.</div>';
+          return;
+        }
+
+        var html = '';
+        html += '<table class="log">';
+        html += '<thead><tr>' +
+          '<th class="center" style="width:44px">No</th>' +
+          '<th style="width:120px">Tgl Input</th>' +
+          '<th style="width:92px">Minggu</th>' +
+          '<th>Nama Staff</th>' +
+          '<th style="width:110px">Rank</th>' +
+          '<th class="num" style="width:92px">Duty (hari)</th>' +
+          '<th class="num" style="width:118px">Tarif/Minggu</th>' +
+          '<th class="num" style="width:116px">Total Gaji</th>' +
+          '</tr></thead><tbody>';
+
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          html += '<tr>' +
+            '<td class="center">' + (i + 1) + '</td>' +
+            '<td>' + escapeHtml(r.timestampLabel || '—') + '</td>' +
+            '<td>' + escapeHtml(r.minggu || '—') + '</td>' +
+            '<td><strong>' + escapeHtml(r.nama || '—') + '</strong></td>' +
+            '<td><span class="' + badgeClass(r.rank) + '">' + escapeHtml(r.rank || '—') + '</span></td>' +
+            '<td class="num">' + fmtNum(r.totalDuty) + ' / ' + HARI_PER_MINGGU + '</td>' +
+            '<td class="num">' + fmtRp(r.tarif || tarifOf(r.rank)) + '</td>' +
+            '<td class="num"><strong>' + fmtRp(r.totalGaji) + '</strong></td>' +
+            '</tr>';
+        }
+
+        html += '</tbody><tfoot><tr>' +
+          '<td colspan="5">TOTAL KESELURUHAN (' + rows.length + ' baris)</td>' +
+          '<td class="num">' + fmtNum(totals.duty) + ' hari</td>' +
+          '<td class="num">—</td>' +
+          '<td class="num">' + fmtRp(totals.gaji) + '</td>' +
+          '</tr></tfoot></table>';
+
+        el.reportTableWrap.innerHTML = html;
+      }
+
+      /* ==================================================================== */
+      /*                              SERVER CALLS                            */
+      /* ==================================================================== */
+
+      /* --------------------------------------------------------------------
+       * KONFIGURASI BACKEND
+       * --------------------------------------------------------------------
+       * API_URL = URL Web App Apps Script Anda (akhiran /exec).
+       * Nilai ini WAJIB diisi bila halaman ini di-host di GitHub Pages
+       * (atau hosting lain), karena frontend tidak lagi disajikan oleh
+       * Apps Script sehingga google.script.run tidak tersedia.
+       *
+       * Bila halaman ini dibuka dari Web App Apps Script (HtmlService),
+       * API_URL boleh dibiarkan kosong — frontend otomatis memakai
+       * google.script.run.
+       * -------------------------------------------------------------------- */
+      var API_URL = 'https://script.google.com/macros/s/AKfycby_bwljS-N6cwBFt632PeHXoyVNd-6v-_bMhvC6rLUcGroB9_M3_yzu-jlCRTBlrs4HoQ/exec';
+
+      // True bila halaman disajikan oleh Apps Script (HtmlService).
+      function isGasHosted() {
+        return (typeof google !== 'undefined' && google.script && google.script.run);
+      }
+
+      // True bila harus memakai API JSON (di-host di GitHub Pages / hosting lain).
+      function useApi() {
+        return !isGasHosted() && !!API_URL;
+      }
+
+      /**
+       * Panggil API JSON Apps Script.
+       * @param {string} action  "getAppData" | "saveDuty" | "ping"
+       * @param {Object} payload data yang dikirim (opsional)
+       * @returns {Promise<Object>} respons JSON dari server
+       */
+      function apiCall(action, payload) {
+        var body = { action: action };
+        if (payload !== undefined) body.payload = payload;
+
+        return fetch(API_URL, {
+          method: 'POST',
+          // text/plain menghindari preflight CORS (Apps Script tidak menangani OPTIONS).
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: JSON.stringify(body)
+        }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        }).then(function (text) {
+          try {
+            return JSON.parse(text);
+          } catch (e) {
+            throw new Error('Respons server bukan JSON. Pastikan API_URL benar dan deployment = Anyone.');
+          }
+        });
+      }
+
+      function loadData(month, opts) {
+        opts = opts || {};
+        var target = month || state.month || todayMonthLocal();
+        setReloadLoading(true);
+
+        function onSuccess(data) {
+          setReloadLoading(false);
+          if (!data) {
+            toast('Data tidak dapat dimuat dari server.', 'err');
+            return;
+          }
+          state.month = data.month;
+          el.filterMonth.value = data.month;
+          el.reportPrintedAt.textContent = fmtDate(new Date());
+          renderRankOptions(data.ranks);
+          renderStaffOptions(data.staffNames);
+          renderReport(data);
+          if (opts.toastMessage) toast(opts.toastMessage, 'ok');
+        }
+
+        function onError(err) {
+          setReloadLoading(false);
+          el.reportTableWrap.innerHTML =
+            '<div class="empty">Gagal memuat data.<br><small>' +
+            escapeHtml(err && err.message ? err.message : String(err)) + '</small></div>';
+          toast('Gagal memuat data: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'), 'err');
+        }
+
+        // --- Mode Web App (HtmlService) ---
+        if (isGasHosted()) {
+          google.script.run
+            .withSuccessHandler(onSuccess)
+            .withFailureHandler(function (err) { onError(err || new Error('Kesalahan server.')); })
+            .getAppData(target);
+          return;
+        }
+
+        // --- Mode API JSON (GitHub Pages) ---
+        if (!API_URL) {
+          onError(new Error('API_URL belum diisi. Buka file Index.html dan isi API_URL dengan URL Web App /exec.'));
+          return;
+        }
+
+        apiCall('getAppData', { month: target }).then(function (res) {
+          if (!res || !res.ok) {
+            onError(new Error((res && res.message) ? res.message : 'Server menolak permintaan.'));
+            return;
+          }
+          onSuccess(res.data);
+        }).catch(onError);
+      }
+
+      /* ==================================================================== */
+      /*                              FORM SUBMIT                             */
+      /* ==================================================================== */
+      el.form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (state.busy) return;
+
+        var month = el.inputMonth.value;
+        var minggu = el.inputMinggu.value;
+        var nama = el.inputNama.value.replace(/\s+/g, ' ').trim();
+        var rank = el.inputRank.value;
+        var dutyRaw = el.inputDuty.value;
+
+        if (!month) { toast('Silakan pilih bulan terlebih dahulu.', 'err'); el.inputMonth.focus(); return; }
+        if (!minggu) { toast('Silakan pilih minggu.', 'err'); el.inputMinggu.focus(); return; }
+        if (!nama) { toast('Nama staff wajib dipilih.', 'err'); el.inputNama.focus(); return; }
+        if (!rank) { toast('Silakan pilih rank.', 'err'); el.inputRank.focus(); return; }
+
+        var duty = Number(String(dutyRaw).replace(',', '.'));
+        if (!dutyRaw || !isFinite(duty) || duty <= 0) {
+          toast('Total Duty = jumlah hari duty, minimal 1 hari.', 'err');
+          el.inputDuty.focus();
+          return;
+        }
+        if (duty > HARI_PER_MINGGU) {
+          toast('Total Duty maksimal ' + HARI_PER_MINGGU + ' hari (1 minggu penuh).', 'err');
+          el.inputDuty.focus();
+          return;
+        }
+
+        var payload = {
+          month: month,
+          minggu: minggu,
+          nama: nama,
+          rank: rank,
+          totalDuty: duty
+        };
+
+        setSaveLoading(true);
+
+        function onSaved(res) {
+          setSaveLoading(false);
+
+          if (!res || !res.ok) {
+            toast((res && res.message) ? res.message : 'Gagal menyimpan data.', 'err');
+            return;
+          }
+
+          el.inputNama.selectedIndex = 0;
+          el.inputDuty.value = String(HARI_PER_MINGGU);
+          updatePreview();
+
+          // Tampilkan bulan yang baru saja diinput pada tabel.
+          if (res.data) {
+            state.month = res.data.month;
+            el.filterMonth.value = res.data.month;
+            renderStaffOptions(res.data.staffNames);
+            renderReport(res.data);
+          } else {
+            loadData(month);
+          }
+
+          toast(res.message || 'Data berhasil disimpan.', 'ok');
+          el.inputNama.focus();
+        }
+
+        function onSaveError(err) {
+          setSaveLoading(false);
+          toast('Gagal menyimpan: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'), 'err');
+        }
+
+        // --- Mode Web App (HtmlService) ---
+        if (isGasHosted()) {
+          google.script.run
+            .withSuccessHandler(onSaved)
+            .withFailureHandler(onSaveError)
+            .saveDuty(payload);
+          return;
+        }
+
+        // --- Mode API JSON (GitHub Pages) ---
+        if (!API_URL) {
+          onSaveError(new Error('API_URL belum diisi di Index.html.'));
+          return;
+        }
+
+        apiCall('saveDuty', payload).then(onSaved).catch(onSaveError);
+      });
+
+      /* ==================================================================== */
+      /*                           EVENT BINDINGS                             */
+      /* ==================================================================== */
+      el.inputDuty.addEventListener('input', updatePreview);
+      el.inputRank.addEventListener('change', updatePreview);
+
+      el.filterMonth.addEventListener('change', function () {
+        if (!el.filterMonth.value) return;
+        loadData(el.filterMonth.value);
+      });
+
+      el.btnReload.addEventListener('click', function () {
+        if (state.busy) return;
+        loadData(el.filterMonth.value || state.month);
+      });
+
+      /* ==================================================================== */
+      /*                        EXPORT LAPORAN KE PNG                         */
+      /* ==================================================================== */
+      function safeFileName() {
+        var d = new Date();
+        var stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
+          '-' + pad2(d.getHours()) + pad2(d.getMinutes());
+        return 'Log-Duty_' + (state.month || todayMonthLocal()) + '_' + stamp + '.png';
+      }
+
+      function downloadCanvas(canvas, fileName) {
+        if (canvas.toBlob) {
+          canvas.toBlob(function (blob) {
+            if (!blob) { downloadDataUrl(canvas.toDataURL('image/png'), fileName); return; }
+            var url = URL.createObjectURL(blob);
+            triggerDownload(url, fileName);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          }, 'image/png');
+        } else {
+          downloadDataUrl(canvas.toDataURL('image/png'), fileName);
+        }
+      }
+
+      function downloadDataUrl(dataUrl, fileName) {
+        triggerDownload(dataUrl, fileName);
+      }
+
+      function triggerDownload(href, fileName) {
+        var link = document.createElement('a');
+        link.href = href;
+        link.download = fileName;
+        link.rel = 'noopener';
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(function () {
+          if (link.parentNode) link.parentNode.removeChild(link);
+        }, 1200);
+      }
+
+      el.btnExport.addEventListener('click', function () {
+        if (state.exporting) return;
+
+        if (typeof html2canvas === 'undefined') {
+          toast('Library html2canvas belum termuat. Periksa koneksi internet lalu muat ulang halaman.', 'err');
+          return;
+        }
+        if (!state.data || !state.data.rows || !state.data.rows.length) {
+          toast('Tidak ada data untuk diexport pada bulan ini.', 'err');
+          return;
+        }
+
+        setExportLoading(true);
+
+        var area = el.reportArea;
+        var scrollBox = el.reportScroll;
+        var previousScrollLeft = scrollBox ? scrollBox.scrollLeft : 0;
+
+        // Pastikan tanggal cetak memakai waktu saat tombol ditekan.
+        el.reportPrintedAt.textContent = fmtDate(new Date());
+
+        // Kunci lebar area laporan agar seluruh kolom tabel ter-render utuh
+        // (termasuk saat dibuka dari HP), lalu kembalikan seperti semula.
+        var captureWidth = Math.max(area.scrollWidth, 1000);
+        var prevWidth = area.style.width;
+        var prevMinWidth = area.style.minWidth;
+
+        document.body.classList.add('is-capturing');
+        area.classList.add('capturing');
+        area.style.width = captureWidth + 'px';
+        area.style.minWidth = captureWidth + 'px';
+
+        var height = area.scrollHeight;
+
+        function finishCapture() {
+          document.body.classList.remove('is-capturing');
+          area.classList.remove('capturing');
+          area.style.width = prevWidth;
+          area.style.minWidth = prevMinWidth;
+          if (scrollBox) scrollBox.scrollLeft = previousScrollLeft;
+        }
+
+        // Beri waktu browser menghitung ulang layout sebelum render.
+        setTimeout(function () {
+          html2canvas(area, {
+            backgroundColor: '#ffffff',
+            scale: 2,
+            useCORS: true,
+            allowTaint: false,
+            logging: false,
+            width: captureWidth,
+            height: height,
+            windowWidth: captureWidth,
+            windowHeight: height,
+            scrollX: 0,
+            scrollY: 0
+          }).then(function (canvas) {
+            finishCapture();
+
+            downloadCanvas(canvas, safeFileName());
+            setExportLoading(false);
+            toast('Laporan berhasil diexport sebagai gambar PNG.', 'ok');
+          }).catch(function (err) {
+            finishCapture();
+            setExportLoading(false);
+            toast('Gagal membuat gambar: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'), 'err');
+          });
+        }, 80);
+      });
+
+      /* ==================================================================== */
+      /*                                INISIALISASI                          */
+      /* ==================================================================== */
+      function init() {
+        var localMonth = todayMonthLocal();
+        state.todayMonth = localMonth;
+        state.month = localMonth;
+
+        el.inputMonth.value = localMonth;
+        el.filterMonth.value = localMonth;
+        el.pillTz.textContent = 'Asia/Jakarta';
+        el.pillClock.textContent = 'Memuat data…';
+        el.reportPrintedAt.textContent = fmtDate(new Date());
+
+        renderRankOptions(RANK_FALLBACK);
+        renderStaffOptions(STAFF_FALLBACK);
+        updatePreview();
+
+        // Jam berjalan (WIB) di header.
+        function tick() {
+          var now = new Date();
+          el.pillClock.textContent = fmtDate(now) + ' WIB';
+        }
+        tick();
+        setInterval(tick, 30000);
+
+        // Muat data bulan berjalan dari server.
+        loadData(localMonth);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
