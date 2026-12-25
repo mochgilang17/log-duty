@@ -112,6 +112,82 @@
       align-items: start;
     }
 
+    /* ---------------- PERIODE BAR (satu-satunya pemilih bulan) ---------------- */
+    .period-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+
+    .period-bar__now { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+    .period-bar__k {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      opacity: .78;
+    }
+
+    .period-bar__now strong { font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
+
+    .period-bar__hint { font-size: 11.5px; opacity: .8; }
+
+    .period-bar__pickers { display: flex; gap: 10px; align-items: flex-end; }
+
+    .period-bar .field { margin: 0; }
+
+    .period-bar .field > span {
+      color: rgba(255, 255, 255, .85);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .period-bar select {
+      background: rgba(255, 255, 255, .16);
+      border: 1px solid rgba(255, 255, 255, .38);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .period-bar select:focus {
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, .22);
+    }
+
+    .period-bar select option { color: #0f172a; background: #fff; }
+
+    @media (max-width: 620px) {
+      .period-bar { flex-direction: column; align-items: stretch; }
+      .period-bar__pickers { justify-content: stretch; }
+      .period-bar__pickers .field { flex: 1 1 0; }
+      .period-bar__pickers select { width: 100%; }
+    }
+
+    /* Catatan periode di dalam form */
+    .period-note {
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: #ecfdf5;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .period-note b { font-weight: 700; }
+
     @media (max-width: 980px) {
       .grid { grid-template-columns: minmax(0, 1fr); }
     }
@@ -507,6 +583,25 @@
       </div>
     </header>
 
+    <!-- ======================= PERIODE (SATU-SATUNYA) ======================= -->
+    <section class="period-bar" id="periodBar">
+      <div class="period-bar__now">
+        <span class="period-bar__k">Periode Data</span>
+        <strong id="periodBig">—</strong>
+        <span class="period-bar__hint">Form input &amp; laporan memakai periode yang sama.</span>
+      </div>
+      <div class="period-bar__pickers">
+        <label class="field field--inline">
+          <span>Bulan</span>
+          <select id="inputMonth" required></select>
+        </label>
+        <label class="field field--inline">
+          <span>Tahun</span>
+          <select id="inputYear" required></select>
+        </label>
+      </div>
+    </section>
+
     <main class="grid">
       <!-- ======================= FORM INPUT ======================= -->
       <section class="card form-card">
@@ -518,15 +613,8 @@
         </div>
 
         <form class="form" id="dutyForm" autocomplete="off" novalidate>
-          <div class="field-row">
-            <label class="field">
-              <span>Bulan</span>
-              <select id="inputMonth" required></select>
-            </label>
-            <label class="field">
-              <span>Tahun</span>
-              <select id="inputYear" required></select>
-            </label>
+          <div class="period-note">
+            Semua data yang disimpan masuk ke periode <strong id="formPeriodLabel">—</strong>
           </div>
 
           <label class="field">
@@ -581,14 +669,6 @@
           </div>
 
           <div class="toolbar">
-            <label class="field field--inline">
-              <span>Filter Bulan</span>
-              <select id="filterMonth"></select>
-            </label>
-            <label class="field field--inline" style="min-width:104px">
-              <span>Tahun</span>
-              <select id="filterYear"></select>
-            </label>
             <button type="button" class="btn btn--ghost" id="btnReload">
               <span class="spinner" id="reloadSpinner"></span>
               <span id="reloadLabel">Muat Ulang</span>
@@ -652,7 +732,7 @@
 
       // Versi frontend — tampil di header (pill "v…") untuk memastikan
       // browser sudah memuat file terbaru, bukan cache lama.
-      var APP_VERSION = '2026-12-26-dropdown-bulan-tahun';
+      var APP_VERSION = '2026-12-26-satu-periode';
 
       // Tarif = gaji untuk 1 MINGGU PENUH (7 hari duty).
       var RANK_FALLBACK = [
@@ -704,8 +784,8 @@
         saveLabel: $('saveLabel'),
         saveSpinner: $('saveSpinner'),
 
-        filterMonth: $('filterMonth'),
-        filterYear: $('filterYear'),
+        periodBig: $('periodBig'),
+        formPeriodLabel: $('formPeriodLabel'),
         btnReload: $('btnReload'),
         reloadLabel: $('reloadLabel'),
         reloadSpinner: $('reloadSpinner'),
@@ -793,12 +873,12 @@
           return '<option value="' + yy + '">' + yy + '</option>';
         }).join('');
 
-        [el.inputMonth, el.filterMonth].forEach(function (node) {
+        [el.inputMonth].forEach(function (node) {
           var prev = node.value;
           node.innerHTML = monthOptions;
           if (prev) node.value = prev;
         });
-        [el.inputYear, el.filterYear].forEach(function (node) {
+        [el.inputYear].forEach(function (node) {
           var prev = node.value;
           node.innerHTML = yearOptions;
           if (prev) node.value = prev;
@@ -821,6 +901,30 @@
           yearSelect.value = m[1];
         }
         if (monthSelect) monthSelect.value = m[2];
+      }
+
+      /**
+       * Periode aktif aplikasi = SATU sumber kebenaran.
+       * Dipakai form input, laporan, export, dan label periode sekaligus,
+       * supaya mustahil form dan laporan menunjuk bulan berbeda.
+       */
+      function activePeriod() {
+        return readMonth(el.inputMonth, el.inputYear);
+      }
+
+      /** Set periode aktif (dropdown + label), tanpa memuat data. */
+      function setPeriod(ym) {
+        setMonth(el.inputMonth, el.inputYear, ym);
+        syncPeriodLabels();
+      }
+
+      /** Perbarui semua label periode dari dropdown (satu sumber). */
+      function syncPeriodLabels() {
+        var ym = activePeriod();
+        var label = ym ? monthLabel(ym) : '—';
+        if (el.periodBig) el.periodBig.textContent = label;
+        if (el.formPeriodLabel) el.formPeriodLabel.textContent = label;
+        if (el.willSave) updateWillSave();
       }
 
       function escapeHtml(value) {
@@ -1028,7 +1132,7 @@
               btn.addEventListener('click', function () {
                 var m = btn.getAttribute('data-month');
                 if (!m) return;
-                setMonth(el.filterMonth, el.filterYear, m);
+                setPeriod(m);
                 loadData(m);
               });
             }
@@ -1141,7 +1245,7 @@
             return;
           }
           state.month = data.month;
-          setMonth(el.filterMonth, el.filterYear, data.month);
+          setPeriod(data.month);
           el.reportPrintedAt.textContent = fmtDate(new Date());
           renderRankOptions(data.ranks);
           renderStaffOptions(data.staffNames);
@@ -1236,7 +1340,7 @@
           // Tampilkan bulan yang baru saja diinput pada tabel.
           if (res.data) {
             state.month = res.data.month;
-            setMonth(el.filterMonth, el.filterYear, res.data.month);
+            setPeriod(res.data.month);
             renderStaffOptions(res.data.staffNames);
             renderReport(res.data);
           } else {
@@ -1281,19 +1385,18 @@
         node.addEventListener('change', updateWillSave);
       });
 
-      el.filterMonth.addEventListener('change', function () {
-        var m = readMonth(el.filterMonth, el.filterYear);
-        if (m) loadData(m);
-      });
-
-      el.filterYear.addEventListener('change', function () {
-        var m = readMonth(el.filterMonth, el.filterYear);
-        if (m) loadData(m);
+      // Periode = satu-satunya pemilih bulan. Mengubahnya mengubah form + laporan.
+      [el.inputMonth, el.inputYear].forEach(function (node) {
+        node.addEventListener('change', function () {
+          var m = activePeriod();
+          syncPeriodLabels();
+          if (m) loadData(m);
+        });
       });
 
       el.btnReload.addEventListener('click', function () {
         if (state.busy) return;
-        loadData(readMonth(el.filterMonth, el.filterYear) || state.month);
+        loadData(activePeriod() || state.month);
       });
 
       /* ==================================================================== */
@@ -1417,11 +1520,12 @@
         state.month = defaultMonth;
 
         // Default aplikasi = JANUARI TAHUN BERJALAN.
-        // Bisa dioverride lewat URL: ?month=YYYY-MM  (mis. ?month=2026-12)
+        // Override ?month=YYYY-MM hanya dipakai SEKALI saat halaman dibuka,
+        // dan TIDAK mengunci form: setelah itu dropdown jadi satu-satunya sumber.
         var startMonth = defaultMonth;
         try {
           var urlMonth = /[?&]month=(\d{4}-\d{2})/.exec(window.location.search || '');
-          if (urlMonth && /^\d{4}-\d{2}$/.test(urlMonth[1])) {
+          if (urlMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(urlMonth[1])) {
             startMonth = urlMonth[1];
           }
         } catch (e) { /* abaikan */ }
@@ -1429,8 +1533,7 @@
         // Isi dropdown Bulan (01..12) + Tahun dulu, baru set nilainya.
         renderMonthPickers();
 
-        setMonth(el.inputMonth, el.inputYear, startMonth);   // form input: default Januari tahun berjalan
-        setMonth(el.filterMonth, el.filterYear, startMonth);  // filter laporan: sama
+        setPeriod(startMonth);
         el.pillTz.textContent = 'Asia/Jakarta';
         el.pillClock.textContent = 'Memuat data…';
         if (el.pillVersion) el.pillVersion.textContent = 'v ' + APP_VERSION;
