@@ -502,10 +502,16 @@
         </div>
 
         <form class="form" id="dutyForm" autocomplete="off" novalidate>
-          <label class="field">
-            <span>Bulan</span>
-            <input type="month" id="inputMonth" required>
-          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Bulan</span>
+              <select id="inputMonth" required></select>
+            </label>
+            <label class="field">
+              <span>Tahun</span>
+              <select id="inputYear" required></select>
+            </label>
+          </div>
 
           <label class="field">
             <span>Minggu</span>
@@ -558,7 +564,11 @@
           <div class="toolbar">
             <label class="field field--inline">
               <span>Filter Bulan</span>
-              <input type="month" id="filterMonth">
+              <select id="filterMonth"></select>
+            </label>
+            <label class="field field--inline" style="min-width:104px">
+              <span>Tahun</span>
+              <select id="filterYear"></select>
             </label>
             <button type="button" class="btn btn--ghost" id="btnReload">
               <span class="spinner" id="reloadSpinner"></span>
@@ -659,6 +669,7 @@
       var el = {
         form: $('dutyForm'),
         inputMonth: $('inputMonth'),
+        inputYear: $('inputYear'),
         inputMinggu: $('inputMinggu'),
         inputNama: $('inputNama'),
         inputRank: $('inputRank'),
@@ -670,6 +681,7 @@
         saveSpinner: $('saveSpinner'),
 
         filterMonth: $('filterMonth'),
+        filterYear: $('filterYear'),
         btnReload: $('btnReload'),
         reloadLabel: $('reloadLabel'),
         reloadSpinner: $('reloadSpinner'),
@@ -716,6 +728,74 @@
         var idx = Number(m[2]) - 1;
         if (idx < 0 || idx > 11) return '—';
         return BULAN_ID[idx] + ' ' + m[1];
+      }
+
+      /* ---------------- Dropdown Bulan + Tahun (pengganti input type="month") ---------------
+       * Input type="month" bawaan browser bermasalah di sebagian HP/WebView: nilainya
+       * bergeser 1 bulan (Desember terbaca November) karena konversi timezone.
+       * Dua <select> biasa (bulan 01..12 + tahun) 100% bebas masalah itu.
+       * ------------------------------------------------------------------------------------ */
+
+      function monthNumber(ym) {
+        var m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+        return m ? m[2] : '';
+      }
+
+      function yearOf(ym) {
+        var m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+        return m ? m[1] : '';
+      }
+
+      /** Isi <select> bulan (01..12) dan tahun (rentang di sekitar tahun berjalan). */
+      function renderMonthPickers() {
+        var nowYear = new Date().getFullYear();
+        var years = [];
+        for (var y = nowYear - 3; y <= nowYear + 3; y++) years.push(String(y));
+
+        // Tahun yang mungkin datang dari data/URL di luar rentang -> tetap disertakan.
+        var extraYears = [];
+        [yearOf(state.month), yearOf(state.todayMonth)].forEach(function (yy) {
+          if (yy && years.indexOf(yy) === -1 && extraYears.indexOf(yy) === -1) extraYears.push(yy);
+        });
+        years = years.concat(extraYears).sort();
+
+        var monthOptions = BULAN_ID.map(function (name, i) {
+          var v = pad2(i + 1);
+          return '<option value="' + v + '">' + escapeHtml(name) + '</option>';
+        }).join('');
+
+        var yearOptions = years.map(function (yy) {
+          return '<option value="' + yy + '">' + yy + '</option>';
+        }).join('');
+
+        [el.inputMonth, el.filterMonth].forEach(function (node) {
+          var prev = node.value;
+          node.innerHTML = monthOptions;
+          if (prev) node.value = prev;
+        });
+        [el.inputYear, el.filterYear].forEach(function (node) {
+          var prev = node.value;
+          node.innerHTML = yearOptions;
+          if (prev) node.value = prev;
+        });
+      }
+
+      /** Baca pasangan dropdown bulan+tahun -> "YYYY-MM" ("" bila belum lengkap). */
+      function readMonth(monthSelect, yearSelect) {
+        var mm = monthSelect && monthSelect.value;
+        var yy = yearSelect && yearSelect.value;
+        if (!mm || !yy) return '';
+        return yy + '-' + pad2(Number(mm));
+      }
+
+      /** Set dropdown bulan+tahun dari "YYYY-MM". */
+      function setMonth(monthSelect, yearSelect, ym) {
+        var m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+        if (!m) return;
+        if (yearSelect && yearSelect.querySelector('option[value="' + m[1] + '"]')) {
+          yearSelect.value = m[1];
+        }
+        if (monthSelect) monthSelect.value = m[2];
       }
 
       function escapeHtml(value) {
@@ -779,7 +859,7 @@
         el.btnSave.disabled = !!on;
         el.btnSave.classList.toggle('is-loading', !!on);
         el.saveLabel.textContent = on ? 'Menyimpan…' : 'Simpan Data';
-        [el.inputMonth, el.inputMinggu, el.inputNama, el.inputRank, el.inputDuty].forEach(function (node) {
+        [el.inputMonth, el.inputYear, el.inputMinggu, el.inputNama, el.inputRank, el.inputDuty].forEach(function (node) {
           node.disabled = !!on;
         });
       }
@@ -898,7 +978,7 @@
               btn.addEventListener('click', function () {
                 var m = btn.getAttribute('data-month');
                 if (!m) return;
-                el.filterMonth.value = m;
+                setMonth(el.filterMonth, el.filterYear, m);
                 loadData(m);
               });
             }
@@ -1011,7 +1091,7 @@
             return;
           }
           state.month = data.month;
-          el.filterMonth.value = data.month;
+          setMonth(el.filterMonth, el.filterYear, data.month);
           el.reportPrintedAt.textContent = fmtDate(new Date());
           renderRankOptions(data.ranks);
           renderStaffOptions(data.staffNames);
@@ -1058,13 +1138,13 @@
         event.preventDefault();
         if (state.busy) return;
 
-        var month = el.inputMonth.value;
+        var month = readMonth(el.inputMonth, el.inputYear);
         var minggu = el.inputMinggu.value;
         var nama = el.inputNama.value.replace(/\s+/g, ' ').trim();
         var rank = el.inputRank.value;
         var dutyRaw = el.inputDuty.value;
 
-        if (!month) { toast('Silakan pilih bulan terlebih dahulu.', 'err'); el.inputMonth.focus(); return; }
+        if (!month) { toast('Silakan pilih bulan dan tahun terlebih dahulu.', 'err'); el.inputMonth.focus(); return; }
         if (!minggu) { toast('Silakan pilih minggu.', 'err'); el.inputMinggu.focus(); return; }
         if (!nama) { toast('Nama staff wajib dipilih.', 'err'); el.inputNama.focus(); return; }
         if (!rank) { toast('Silakan pilih rank.', 'err'); el.inputRank.focus(); return; }
@@ -1106,7 +1186,7 @@
           // Tampilkan bulan yang baru saja diinput pada tabel.
           if (res.data) {
             state.month = res.data.month;
-            el.filterMonth.value = res.data.month;
+            setMonth(el.filterMonth, el.filterYear, res.data.month);
             renderStaffOptions(res.data.staffNames);
             renderReport(res.data);
           } else {
@@ -1147,13 +1227,18 @@
       el.inputRank.addEventListener('change', updatePreview);
 
       el.filterMonth.addEventListener('change', function () {
-        if (!el.filterMonth.value) return;
-        loadData(el.filterMonth.value);
+        var m = readMonth(el.filterMonth, el.filterYear);
+        if (m) loadData(m);
+      });
+
+      el.filterYear.addEventListener('change', function () {
+        var m = readMonth(el.filterMonth, el.filterYear);
+        if (m) loadData(m);
       });
 
       el.btnReload.addEventListener('click', function () {
         if (state.busy) return;
-        loadData(el.filterMonth.value || state.month);
+        loadData(readMonth(el.filterMonth, el.filterYear) || state.month);
       });
 
       /* ==================================================================== */
@@ -1286,8 +1371,11 @@
           }
         } catch (e) { /* abaikan */ }
 
-        el.inputMonth.value = startMonth;   // form input: default Januari tahun berjalan
-        el.filterMonth.value = startMonth;  // filter laporan: sama
+        // Isi dropdown Bulan (01..12) + Tahun dulu, baru set nilainya.
+        renderMonthPickers();
+
+        setMonth(el.inputMonth, el.inputYear, startMonth);   // form input: default Januari tahun berjalan
+        setMonth(el.filterMonth, el.filterYear, startMonth);  // filter laporan: sama
         el.pillTz.textContent = 'Asia/Jakarta';
         el.pillClock.textContent = 'Memuat data…';
         el.reportPrintedAt.textContent = fmtDate(new Date());
