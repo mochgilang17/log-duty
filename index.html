@@ -700,6 +700,16 @@
         return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
       }
 
+      /**
+       * Bulan default aplikasi: JANUARI TAHUN BERJALAN (otomatis ikut tahun
+       * dari tanggal perangkat). Dipakai untuk form input & filter laporan.
+       * Contoh: tahun 2026 -> "2026-01".
+       */
+      function defaultMonthLocal() {
+        var d = new Date();
+        return d.getFullYear() + '-01';
+      }
+
       function monthLabel(ym) {
         var m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
         if (!m) return '—';
@@ -991,7 +1001,7 @@
 
       function loadData(month, opts) {
         opts = opts || {};
-        var target = month || state.month || todayMonthLocal();
+        var target = month || state.month || defaultMonthLocal();
         setReloadLoading(true);
 
         function onSuccess(data) {
@@ -1002,9 +1012,6 @@
           }
           state.month = data.month;
           el.filterMonth.value = data.month;
-          try {
-            if (window.localStorage) localStorage.setItem('logduty_month', data.month);
-          } catch (e) { /* abaikan */ }
           el.reportPrintedAt.textContent = fmtDate(new Date());
           renderRankOptions(data.ranks);
           renderStaffOptions(data.staffNames);
@@ -1156,7 +1163,7 @@
         var d = new Date();
         var stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
           '-' + pad2(d.getHours()) + pad2(d.getMinutes());
-        return 'Log-Duty_' + (state.month || todayMonthLocal()) + '_' + stamp + '.png';
+        return 'Log-Duty_' + (state.month || defaultMonthLocal()) + '_' + stamp + '.png';
       }
 
       function downloadCanvas(canvas, fileName) {
@@ -1263,24 +1270,24 @@
       /*                                INISIALISASI                          */
       /* ==================================================================== */
       function init() {
-        var localMonth = todayMonthLocal();
-        state.todayMonth = localMonth;
-        state.month = localMonth;
+        var thisMonth = todayMonthLocal();     // bulan berjalan (mis. 2026-12)
+        var defaultMonth = defaultMonthLocal(); // Januari tahun berjalan (mis. 2026-01)
 
-        // Ingat bulan terakhir yang dibuka (kecuali ?month=YYYY-MM ada di URL).
-        var startMonth = localMonth;
+        state.todayMonth = thisMonth;
+        state.month = defaultMonth;
+
+        // Default aplikasi = JANUARI TAHUN BERJALAN.
+        // Bisa dioverride lewat URL: ?month=YYYY-MM  (mis. ?month=2026-12)
+        var startMonth = defaultMonth;
         try {
           var urlMonth = /[?&]month=(\d{4}-\d{2})/.exec(window.location.search || '');
-          var saved = window.localStorage ? localStorage.getItem('logduty_month') : null;
           if (urlMonth && /^\d{4}-\d{2}$/.test(urlMonth[1])) {
             startMonth = urlMonth[1];
-          } else if (saved && /^\d{4}-\d{2}$/.test(saved)) {
-            startMonth = saved;
           }
-        } catch (e) { /* localStorage bisa diblokir; abaikan */ }
+        } catch (e) { /* abaikan */ }
 
-        el.inputMonth.value = startMonth;
-        el.filterMonth.value = startMonth;
+        el.inputMonth.value = startMonth;   // form input: default Januari tahun berjalan
+        el.filterMonth.value = startMonth;  // filter laporan: sama
         el.pillTz.textContent = 'Asia/Jakarta';
         el.pillClock.textContent = 'Memuat data…';
         el.reportPrintedAt.textContent = fmtDate(new Date());
