@@ -209,6 +209,21 @@
 
     .preview strong { font-size: 15px; font-weight: 700; }
 
+    .will-save {
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .will-save b { color: #0f766e; }
+    .will-save.is-warn { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+    .will-save.is-warn b { color: #92400e; }
+
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 12px 16px;
@@ -488,6 +503,7 @@
       <div class="hero__meta">
         <span class="pill" id="pillTz">Asia/Jakarta</span>
         <span class="pill" id="pillClock">memuat…</span>
+        <span class="pill" id="pillVersion">v—</span>
       </div>
     </header>
 
@@ -545,6 +561,9 @@
             <span>Estimasi Total Gaji <small id="previewFormula" style="font-weight:500;opacity:.75"></small></span>
             <strong id="previewGaji">Rp 0</strong>
           </div>
+
+          <!-- Ringkasan yang benar-benar akan dikirim ke server saat Simpan -->
+          <div class="will-save" id="willSave">Akan disimpan: —</div>
 
           <button type="submit" class="btn btn--primary" id="btnSave">
             <span class="spinner" id="saveSpinner"></span>
@@ -631,6 +650,10 @@
         exporting: false
       };
 
+      // Versi frontend — tampil di header (pill "v…") untuk memastikan
+      // browser sudah memuat file terbaru, bukan cache lama.
+      var APP_VERSION = '2026-12-26-dropdown-bulan-tahun';
+
       // Tarif = gaji untuk 1 MINGGU PENUH (7 hari duty).
       var RANK_FALLBACK = [
         { name: 'Trainee', tarif: 800 },
@@ -676,6 +699,7 @@
         inputDuty: $('inputDuty'),
         previewGaji: $('previewGaji'),
         previewFormula: $('previewFormula'),
+        willSave: $('willSave'),
         btnSave: $('btnSave'),
         saveLabel: $('saveLabel'),
         saveSpinner: $('saveSpinner'),
@@ -699,6 +723,7 @@
 
         pillTz: $('pillTz'),
         pillClock: $('pillClock'),
+        pillVersion: $('pillVersion'),
         toast: $('toast')
       };
 
@@ -927,6 +952,31 @@
         } else {
           el.previewFormula.textContent = '';
         }
+        updateWillSave();
+      }
+
+      /**
+       * Ringkasan "Akan disimpan" — menampilkan persis nilai yang akan dikirim
+       * ke server (bulan hasil baca dropdown, bukan nilai internal browser),
+       * supaya salah bulan langsung kelihatan SEBELUM tombol Simpan ditekan.
+       */
+      function updateWillSave() {
+        if (!el.willSave) return;
+
+        var ym = readMonth(el.inputMonth, el.inputYear);
+        var nama = el.inputNama.value || '—';
+        var minggu = el.inputMinggu.value || '—';
+        var duty = el.inputDuty.value || '—';
+
+        if (!ym) {
+          el.willSave.className = 'will-save is-warn';
+          el.willSave.innerHTML = 'Pilih <b>Bulan</b> dan <b>Tahun</b> dulu.';
+          return;
+        }
+
+        el.willSave.className = 'will-save';
+        el.willSave.innerHTML = 'Akan disimpan: <b>' + escapeHtml(monthLabel(ym)) + '</b> · ' +
+          escapeHtml(nama) + ' · ' + escapeHtml(minggu) + ' · ' + escapeHtml(String(duty)) + ' hari';
       }
 
       /* ==================================================================== */
@@ -1226,6 +1276,11 @@
       el.inputDuty.addEventListener('input', updatePreview);
       el.inputRank.addEventListener('change', updatePreview);
 
+      // Jaga ringkasan "Akan disimpan" tetap sinkron dengan pilihan form.
+      [el.inputMonth, el.inputYear, el.inputMinggu, el.inputNama].forEach(function (node) {
+        node.addEventListener('change', updateWillSave);
+      });
+
       el.filterMonth.addEventListener('change', function () {
         var m = readMonth(el.filterMonth, el.filterYear);
         if (m) loadData(m);
@@ -1378,6 +1433,7 @@
         setMonth(el.filterMonth, el.filterYear, startMonth);  // filter laporan: sama
         el.pillTz.textContent = 'Asia/Jakarta';
         el.pillClock.textContent = 'Memuat data…';
+        if (el.pillVersion) el.pillVersion.textContent = 'v ' + APP_VERSION;
         el.reportPrintedAt.textContent = fmtDate(new Date());
 
         renderRankOptions(RANK_FALLBACK);
